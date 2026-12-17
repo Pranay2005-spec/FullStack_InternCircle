@@ -1,128 +1,244 @@
-// Simple task manager - data lives in localStorage
-let tasks = load();
-let filter = "all"; // all | active | done
+// Kanso pricing — billing toggle + demo trial dialog
+// All prices and labels live in HTML data attributes; this file only switches them.
+(() => {
+  "use strict";
 
-// DOM refs
-const list = document.getElementById("list");
-const form = document.getElementById("form");
-const input = document.getElementById("text");
-const count = document.getElementById("count");
-const clearBtn = document.getElementById("clear-completed");
-const filterBtns = document.querySelectorAll(".filter-btn");
+  // ---------------------------------------------------------------------------
+  // Billing toggle
+  // ---------------------------------------------------------------------------
+  const billingWidget = document.querySelector("[data-billing-widget]");
+  const billingSwitch = billingWidget?.querySelector("[data-billing-switch]");
+  const billingButtons = Array.from(billingWidget?.querySelectorAll("[data-billing-option]") ?? []);
+  const billingHint = billingWidget?.querySelector("[data-billing-hint]");
+  const billingStatus = document.getElementById("billing-status");
+  const plansGrid = document.getElementById("plans-grid");
 
-// --- storage ---
-function load() {
-  try {
-    const raw = localStorage.getItem("tasks");
-    return raw ? JSON.parse(raw) : [];
-  } catch (e) {
-    console.warn("localStorage parse failed, resetting");
-    return [];
-  }
-}
+  const priceNodes = Array.from(document.querySelectorAll("[data-price]"));
+  const periodNodes = Array.from(document.querySelectorAll("[data-period]"));
+  const noteNodes = Array.from(document.querySelectorAll("[data-billing-note]"));
+  const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-function save() {
-  localStorage.setItem("tasks", JSON.stringify(tasks));
-}
+  const planCards = Array.from(document.querySelectorAll(".plans > .plan"));
+  const popularCard = planCards.find((card) => card.classList.contains("plan--popular"));
+  const stackedLayout = window.matchMedia("(max-width: 799.98px)");
 
-// --- render ---
-function render() {
-  const visible = tasks.filter(t => {
-    if (filter === "active") return !t.done;
-    if (filter === "done") return t.done;
-    return true;
-  });
+  let currentCycle = billingSwitch?.dataset.cycle || "monthly";
 
-  list.innerHTML = "";
-  visible.forEach(t => {
-    const li = document.createElement("li");
-    li.className = "task-item";
-    li.dataset.id = t.id;
-    if (t.done) li.classList.add("done");
+  const capitalise = (value) => value.charAt(0).toUpperCase() + value.slice(1);
 
-    const label = document.createElement("span");
-    label.className = "task-text";
-    label.textContent = t.text;
+  function swapText(node, value, animate) {
+    if (value === undefined || node.textContent === value) return;
+    node.textContent = value;
 
-    const actions = document.createElement("div");
-    actions.className = "task-actions";
-
-    const toggle = document.createElement("button");
-    toggle.className = "task-btn toggle";
-    toggle.dataset.action = "toggle";
-    toggle.textContent = t.done ? "Undo" : "Done";
-    toggle.setAttribute("aria-label", t.done ? "Mark as active" : "Mark as done");
-
-    const del = document.createElement("button");
-    del.className = "task-btn delete";
-    del.dataset.action = "delete";
-    del.textContent = "Delete";
-    del.setAttribute("aria-label", "Delete task");
-
-    actions.append(toggle, del);
-    li.append(label, actions);
-    list.append(li);
-  });
-
-  // counter (always based on full list)
-  const left = tasks.filter(t => !t.done).length;
-  count.textContent = `${left} ${left === 1 ? "item" : "items"} left`;
-
-  // active filter button
-  filterBtns.forEach(btn => {
-    const isActive = btn.dataset.filter === filter;
-    btn.classList.toggle("active", isActive);
-    btn.setAttribute("aria-selected", isActive);
-  });
-}
-
-// --- events ---
-form.addEventListener("submit", e => {
-  e.preventDefault();
-  const text = input.value.trim();
-  if (!text) return;
-
-  tasks.push({ id: Date.now(), text, done: false });
-  input.value = "";
-  save();
-  render();
-});
-
-// one listener for the whole list (delegation)
-list.addEventListener("click", e => {
-  const action = e.target.dataset.action;
-  if (!action) return;
-
-  const li = e.target.closest(".task-item");
-  if (!li) return;
-
-  const id = Number(li.dataset.id);
-
-  if (action === "delete") {
-    tasks = tasks.filter(t => t.id !== id);
-  } else if (action === "toggle") {
-    const task = tasks.find(t => t.id === id);
-    if (task) task.done = !task.done;
+    if (!animate || motionQuery.matches) return;
+    node.classList.remove("is-swapping");
+    void node.offsetWidth; // restart the subtle price-in animation
+    node.classList.add("is-swapping");
   }
 
-  save();
-  render();
-});
+  function setBilling(cycle, { animate = true, announce = true } = {}) {
+    const isValid = billingButtons.some((btn) => btn.dataset.billingOption === cycle);
+    if (!isValid) return;
 
-// filter buttons
-filterBtns.forEach(btn => {
-  btn.addEventListener("click", () => {
-    filter = btn.dataset.filter;
-    render();
+    currentCycle = cycle;
+
+    if (billingSwitch) billingSwitch.dataset.cycle = cycle;
+
+    billingButtons.forEach((btn) => {
+      const isActive = btn.dataset.billingOption === cycle;
+      btn.classList.toggle("is-active", isActive);
+      btn.setAttribute("aria-pressed", String(isActive));
+    });
+
+    priceNodes.forEach((node) => swapText(node, node.dataset[cycle], animate));
+    periodNodes.forEach((node) => swapText(node, node.dataset[cycle], animate));
+
+    const noteKey = `note${capitalise(cycle)}`;
+    noteNodes.forEach((node) => swapText(node, plansGrid?.dataset[noteKey], false));
+
+    if (billingHint) swapText(billingHint, billingHint.dataset[cycle], false);
+
+    if (announce && billingStatus) {
+      billingStatus.textContent = billingWidget.dataset[`status${capitalise(cycle)}`] || "";
+    }
+
+    if (activeCard) updateDialogSummary();
+  }
+
+  billingButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const nextCycle = btn.dataset.billingOption;
+      if (nextCycle === currentCycle) return;
+      setBilling(nextCycle);
+    });
   });
-});
 
-// clear completed
-clearBtn.addEventListener("click", () => {
-  tasks = tasks.filter(t => !t.done);
-  save();
-  render();
-});
+  // ---------------------------------------------------------------------------
+  // Stacked layout: move Popular first in the DOM so reading and focus order
+  // match the visual order. Desktop restores Starter → Pro → Team.
+  // ---------------------------------------------------------------------------
+  function syncPlanOrder() {
+    if (!plansGrid || !popularCard || planCards.length === 0) return;
 
-// init
-render();
+    const focused = document.activeElement;
+    const isNaturalOrder =
+      plansGrid.children.length === planCards.length &&
+      planCards.every((card, index) => plansGrid.children[index] === card);
+
+    if (stackedLayout.matches) {
+      if (plansGrid.firstElementChild !== popularCard) plansGrid.prepend(popularCard);
+    } else if (!isNaturalOrder) {
+      planCards.forEach((card) => plansGrid.append(card));
+    }
+
+    if (focused instanceof HTMLElement && focused !== document.activeElement && document.contains(focused)) {
+      focused.focus({ preventScroll: true });
+    }
+  }
+
+  if (typeof stackedLayout.addEventListener === "function") {
+    stackedLayout.addEventListener("change", syncPlanOrder);
+  } else if (typeof stackedLayout.addListener === "function") {
+    stackedLayout.addListener(syncPlanOrder);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Demo trial dialog
+  // ---------------------------------------------------------------------------
+  const trialDialog = document.getElementById("trial-dialog");
+  const trialForm = document.getElementById("trial-form");
+  const trialEmail = document.getElementById("trial-email");
+  const trialError = document.getElementById("trial-error");
+  const trialSuccess = document.getElementById("trial-success");
+  const trialPlan = document.getElementById("trial-plan");
+  const trialSummary = document.getElementById("trial-summary");
+  const trialSuccessPlan = document.getElementById("trial-success-plan");
+  const trialSuccessEmail = document.getElementById("trial-success-email");
+  const trialOpeners = Array.from(document.querySelectorAll("[data-trial-open]"));
+  const trialClosers = Array.from(document.querySelectorAll("[data-trial-close]"));
+
+  let activeCard = null;
+  let activeTrigger = null;
+
+  function updateDialogSummary() {
+    if (!trialDialog || !activeCard) return;
+
+    const name = activeCard.dataset.plan || "";
+    const amountNode = activeCard.querySelector("[data-price]");
+    const periodNode = activeCard.querySelector("[data-period]");
+    if (!amountNode || !periodNode) return;
+
+    trialPlan.textContent = name;
+    trialSummary.textContent = `${name} plan · $${amountNode.textContent.trim()} ${periodNode.textContent.trim()}`;
+  }
+
+  function resetDialog() {
+    if (!trialForm || !trialSuccess || !trialError || !trialEmail) return;
+    trialForm.reset();
+    trialForm.hidden = false;
+    trialSuccess.hidden = true;
+    trialError.hidden = true;
+    trialEmail.removeAttribute("aria-invalid");
+    if (trialSuccessEmail) trialSuccessEmail.textContent = "";
+  }
+
+  function openTrial(trigger) {
+    if (!trialDialog) return;
+
+    const card = trigger.closest("[data-plan]") || document.querySelector(".plan--popular");
+    if (!card) return;
+
+    activeCard = card;
+    activeTrigger = trigger;
+
+    resetDialog();
+    updateDialogSummary();
+    document.documentElement.classList.add("has-dialog");
+
+    if (typeof trialDialog.showModal === "function") {
+      if (!trialDialog.open) trialDialog.showModal();
+    } else {
+      trialDialog.setAttribute("open", "");
+    }
+
+    window.requestAnimationFrame(() => {
+      if (trialEmail && !trialForm?.hidden) trialEmail.focus({ preventScroll: true });
+    });
+  }
+
+  function handleDialogClosed() {
+    document.documentElement.classList.remove("has-dialog");
+
+    if (activeTrigger && document.contains(activeTrigger)) {
+      activeTrigger.focus({ preventScroll: true });
+    }
+
+    activeTrigger = null;
+    activeCard = null;
+  }
+
+  function closeTrial() {
+    if (!trialDialog) return;
+
+    if (typeof trialDialog.close === "function") {
+      trialDialog.close();
+    } else {
+      trialDialog.removeAttribute("open");
+      handleDialogClosed();
+    }
+  }
+
+  trialOpeners.forEach((trigger) => {
+    trigger.addEventListener("click", () => openTrial(trigger));
+  });
+
+  trialClosers.forEach((closer) => {
+    closer.addEventListener("click", closeTrial);
+  });
+
+  trialDialog?.addEventListener("close", handleDialogClosed);
+
+  // Clicking the dimmed backdrop (the dialog element itself) closes the dialog.
+  trialDialog?.addEventListener("click", (event) => {
+    if (event.target === trialDialog) closeTrial();
+  });
+
+  trialEmail?.addEventListener("input", () => {
+    trialError.hidden = true;
+    trialEmail.removeAttribute("aria-invalid");
+  });
+
+  trialForm?.addEventListener("submit", (event) => {
+    event.preventDefault();
+    if (!trialEmail) return;
+
+    const email = trialEmail.value.trim();
+    trialEmail.value = email;
+
+    if (!trialEmail.checkValidity()) {
+      trialError.hidden = false;
+      trialEmail.setAttribute("aria-invalid", "true");
+      trialEmail.focus();
+      return;
+    }
+
+    trialError.hidden = true;
+    trialEmail.removeAttribute("aria-invalid");
+
+    if (trialSuccessEmail) trialSuccessEmail.textContent = email;
+    if (trialSuccessPlan) trialSuccessPlan.textContent = activeCard?.dataset.plan || "";
+
+    trialForm.hidden = true;
+    trialSuccess.hidden = false;
+    trialSuccess.focus({ preventScroll: true });
+  });
+
+  // ---------------------------------------------------------------------------
+  // Initialise from the markup (monthly is the default in the HTML)
+  // ---------------------------------------------------------------------------
+  syncPlanOrder();
+
+  if (billingWidget) {
+    setBilling(currentCycle, { animate: false, announce: false });
+  }
+})();

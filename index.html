@@ -3,33 +3,320 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tasks</title>
+  <title>Kanso — Simple pricing for calmer work</title>
+  <meta name="description" content="Three straightforward plans for Kanso, a calmer workspace for projects, notes and teams. Switch between monthly and yearly billing.">
+  <meta name="theme-color" content="#f5f0e6">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2064%2064'%3E%3Crect%20width='64'%20height='64'%20rx='18'%20fill='%2314271f'/%3E%3Cpath%20d='M32%2013v38M14%2021l36%2022M50%2021%2014%2043'%20stroke='%23d9f27c'%20stroke-width='6'%20stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preload" href="assets/fonts/manrope-variable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/instrument-serif-regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="container">
-    <header>
-      <h1>Tasks</h1>
-    </header>
+<body id="top">
 
-    <form id="form">
-      <input type="text" id="text" placeholder="What needs to be done?" autocomplete="off">
-      <button type="submit" aria-label="Add task">Add</button>
-    </form>
+  <!-- Icon sprite -->
+  <svg class="svg-sprite" aria-hidden="true" focusable="false" width="0" height="0">
+    <symbol id="icon-check" viewBox="0 0 20 20">
+      <path d="M4.6 10.4 8.2 13.9 15.5 6.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-arrow" viewBox="0 0 20 20">
+      <path d="M3.5 10h12M10.8 5.3 15.5 10l-4.7 4.7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="icon-spark" viewBox="0 0 24 24">
+      <path d="M12 2.2c.6 5.7 4.1 9.2 9.8 9.8-5.7.6-9.2 4.1-9.8 9.8-.6-5.7-4.1-9.2-9.8-9.8 5.7-.6 9.2-4.1 9.8-9.8Z" fill="currentColor"/>
+    </symbol>
+  </svg>
 
-    <div class="filters" role="tablist" aria-label="Filter tasks">
-      <button class="filter-btn active" data-filter="all" role="tab" aria-selected="true">All</button>
-      <button class="filter-btn" data-filter="active" role="tab" aria-selected="false">Active</button>
-      <button class="filter-btn" data-filter="done" role="tab" aria-selected="false">Done</button>
+  <a class="skip-link" href="#plans">Skip to pricing</a>
+
+  <header class="site-header">
+    <div class="shell site-header__inner">
+      <a class="brand" href="#top" aria-label="Kanso home">
+        <span class="brand__mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>
+          </svg>
+        </span>
+        <span class="brand__word">kanso<span class="brand__dot">.</span></span>
+      </a>
+
+      <div class="site-header__actions">
+        <span class="site-header__current" aria-current="page">Pricing</span>
+        <button class="btn btn--ink btn--sm" type="button" data-trial-open>
+          Start free
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </button>
+      </div>
     </div>
+  </header>
 
-    <ul id="list" role="list"></ul>
+  <main>
+    <h1 class="visually-hidden">Kanso pricing</h1>
 
-    <footer class="footer">
-      <p id="count" aria-live="polite">0 left</p>
-      <button id="clear-completed">Clear completed</button>
-    </footer>
-  </div>
+    <section
+      class="pricing"
+      id="plans"
+      aria-labelledby="pricing-title"
+      data-billing-widget
+      data-status-monthly="Showing monthly billing. Prices are per month."
+      data-status-yearly="Showing yearly billing. Prices are per year and 20% lower than paying monthly."
+    >
+      <div class="shell">
+
+        <div class="pricing__intro">
+          <p class="eyebrow">
+            <svg class="icon icon--fill eyebrow__spark" aria-hidden="true"><use href="#icon-spark"></use></svg>
+            Simple pricing, no surprises
+          </p>
+          <h2 class="pricing__title" id="pricing-title">
+            <span class="pricing__title-line">Calmer work starts with</span>
+            <span class="pricing__title-line">a <em>simpler</em> plan.</span>
+          </h2>
+          <p class="pricing__lede">Kanso brings projects, notes, and people into one quiet place. Try every feature free for 14 days &mdash; no card needed.</p>
+        </div>
+
+        <div class="billing">
+          <div class="billing__switch" role="group" aria-label="Billing cycle" data-billing-switch data-cycle="monthly">
+            <button
+              class="billing__btn is-active"
+              type="button"
+              data-billing-option="monthly"
+              aria-pressed="true"
+              aria-controls="plans-grid"
+            >Monthly</button>
+            <button
+              class="billing__btn"
+              type="button"
+              data-billing-option="yearly"
+              aria-pressed="false"
+              aria-controls="plans-grid"
+            >Yearly <span class="billing__save">Save 20%</span></button>
+          </div>
+          <p
+            class="billing__hint"
+            data-billing-hint
+            data-monthly="Flexible month-to-month billing. Cancel whenever you like."
+            data-yearly="One easy yearly payment &mdash; 20% less than paying monthly."
+          >Flexible month-to-month billing. Cancel whenever you like.</p>
+          <p class="visually-hidden" id="billing-status" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="plans" id="plans-grid" data-note-monthly="Billed monthly. Cancel anytime." data-note-yearly="Billed once a year. Cancel anytime.">
+
+          <!-- Starter -->
+          <article class="plan plan--starter" data-plan="Starter" aria-labelledby="plan-starter-name">
+            <div class="plan__head">
+              <span class="plan__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 21v-9"/>
+                  <path d="M12 13.5c0-3.6-2.9-6.5-6.5-6.5 0 3.6 2.9 6.5 6.5 6.5Z"/>
+                  <path d="M12 10.5c0-3.6 2.9-6.5 6.5-6.5 0 3.6-2.9 6.5-6.5 6.5Z"/>
+                  <path d="M8 21h8"/>
+                </svg>
+              </span>
+              <div>
+                <p class="plan__kicker">For solo makers</p>
+                <h3 class="plan__name" id="plan-starter-name">Starter</h3>
+              </div>
+            </div>
+
+            <p class="plan__desc">A tidy home for your projects, notes, and daily to-dos.</p>
+
+            <p class="plan__price">
+              <span class="plan__currency" aria-hidden="true">$</span>
+              <span class="visually-hidden">Price in US dollars:</span>
+              <span class="plan__amount" data-price data-monthly="12" data-yearly="115">12</span>
+              <span class="plan__period" data-period data-monthly="per month" data-yearly="per year">per month</span>
+            </p>
+            <p class="plan__note" data-billing-note>Billed monthly. Cancel anytime.</p>
+
+            <ul class="plan__features" aria-label="Starter features">
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Up to 10 active projects</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Unlimited personal notes</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Tasks, due dates &amp; reminders</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>5 GB file storage</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Friendly email support</span></li>
+            </ul>
+
+            <button class="plan__cta" type="button" data-trial-open>
+              <span>Try Starter free</span>
+              <svg class="icon plan__cta-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+
+          <!-- Pro (Popular) -->
+          <article class="plan plan--popular" data-plan="Pro" aria-labelledby="plan-pro-name">
+            <span class="ribbon ribbon--popular">
+              <span class="ribbon__label">
+                <svg class="icon icon--fill ribbon__icon" aria-hidden="true"><use href="#icon-spark"></use></svg>
+                Popular
+              </span>
+            </span>
+
+            <div class="plan__head">
+              <span class="plan__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M10.6 3.2c.45 4.2 3 6.75 7.2 7.2-4.2.45-6.75 3-7.2 7.2-.45-4.2-3-6.75-7.2-7.2 4.2-.45 6.75-3 7.2-7.2Z"/>
+                  <path d="M18.1 15.3c.22 1.6 1.18 2.56 2.78 2.78-1.6.22-2.56 1.18-2.78 2.78-.22-1.6-1.18-2.56-2.78-2.78 1.6-.22 2.56-1.18 2.78-2.78Z" fill="currentColor" stroke="none"/>
+                </svg>
+              </span>
+              <div>
+                <p class="plan__kicker">For growing teams</p>
+                <h3 class="plan__name" id="plan-pro-name">Pro</h3>
+              </div>
+            </div>
+
+            <p class="plan__desc">For growing teams that want every project moving together.</p>
+
+            <p class="plan__price">
+              <span class="plan__currency" aria-hidden="true">$</span>
+              <span class="visually-hidden">Price in US dollars:</span>
+              <span class="plan__amount" data-price data-monthly="29" data-yearly="278">29</span>
+              <span class="plan__period" data-period data-monthly="per month" data-yearly="per year">per month</span>
+            </p>
+            <p class="plan__note" data-billing-note>Billed monthly. Cancel anytime.</p>
+
+            <ul class="plan__features" aria-label="Pro features">
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Unlimited projects &amp; notes</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Up to 10 team members</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Shared timelines &amp; roles</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>100 GB file storage</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Priority email support</span></li>
+            </ul>
+
+            <button class="plan__cta" type="button" data-trial-open>
+              <span>Try Pro free</span>
+              <svg class="icon plan__cta-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+
+          <!-- Team (Best value) -->
+          <article class="plan plan--team" data-plan="Team" aria-labelledby="plan-team-name">
+            <span class="ribbon ribbon--value">
+              <span class="ribbon__label">Best value</span>
+            </span>
+
+            <div class="plan__head">
+              <span class="plan__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="9" cy="8" r="3.1"/>
+                  <path d="M3.2 19.3c.4-3.4 2.7-5.4 5.8-5.4s5.4 2 5.8 5.4"/>
+                  <path d="M16.2 5.4a3 3 0 0 1 0 5.4"/>
+                  <path d="M17.5 13.9c2.1.5 3.4 2.2 3.6 4.6"/>
+                </svg>
+              </span>
+              <div>
+                <p class="plan__kicker">For studios</p>
+                <h3 class="plan__name" id="plan-team-name">Team</h3>
+              </div>
+            </div>
+
+            <p class="plan__desc">For studios juggling many clients, contributors, and details.</p>
+
+            <p class="plan__price">
+              <span class="plan__currency" aria-hidden="true">$</span>
+              <span class="visually-hidden">Price in US dollars:</span>
+              <span class="plan__amount" data-price data-monthly="79" data-yearly="758">79</span>
+              <span class="plan__period" data-period data-monthly="per month" data-yearly="per year">per month</span>
+            </p>
+            <p class="plan__note" data-billing-note>Billed monthly. Cancel anytime.</p>
+
+            <ul class="plan__features" aria-label="Team features">
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Unlimited projects &amp; client spaces</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Unlimited team &amp; guest seats</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Approval flows &amp; shared timelines</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>Advanced reports &amp; exports</span></li>
+              <li><span class="icon-wrap" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span><span>1 TB storage &amp; onboarding support</span></li>
+            </ul>
+
+            <button class="plan__cta" type="button" data-trial-open>
+              <span>Try Team free</span>
+              <svg class="icon plan__cta-arrow" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+            </button>
+          </article>
+
+        </div>
+
+        <ul class="perks" id="included" aria-label="Included with every plan">
+          <li>
+            <span class="perks__icon" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span>
+            <span><strong>14-day free trial</strong> on every plan</span>
+          </li>
+          <li>
+            <span class="perks__icon" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span>
+            <span><strong>No card required</strong> to get started</span>
+          </li>
+          <li>
+            <span class="perks__icon" aria-hidden="true"><svg class="icon icon--check"><use href="#icon-check"></use></svg></span>
+            <span><strong>Switch or cancel</strong> anytime</span>
+          </li>
+        </ul>
+
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell site-footer__inner">
+      <p>&copy; 2026 Kanso. A calmer way to get things done.</p>
+      <p>Prices in USD &middot; Illustrative pricing for a fictional product.</p>
+    </div>
+  </footer>
+
+  <!-- Trial dialog -->
+  <dialog class="trial" id="trial-dialog" aria-labelledby="trial-title" aria-describedby="trial-summary">
+    <div class="trial__panel">
+      <div class="trial__top">
+        <span class="brand brand--compact" aria-hidden="true">
+          <span class="brand__mark">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+              <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9"/>
+            </svg>
+          </span>
+          <span class="brand__word">kanso<span class="brand__dot">.</span></span>
+        </span>
+        <button class="trial__close" type="button" data-trial-close aria-label="Close sign-up">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15"/></svg>
+        </button>
+      </div>
+
+      <p class="eyebrow eyebrow--start">
+        <svg class="icon icon--fill eyebrow__spark" aria-hidden="true"><use href="#icon-spark"></use></svg>
+        14-day free trial
+      </p>
+      <h2 class="trial__title" id="trial-title">Start with <em id="trial-plan">Pro</em>.</h2>
+      <p class="trial__summary" id="trial-summary">Pro plan &middot; $29 per month &middot; 14-day free trial</p>
+
+      <form class="trial__form" id="trial-form" novalidate>
+        <label class="trial__label" for="trial-email">Work email</label>
+        <input
+          class="trial__input"
+          id="trial-email"
+          name="email"
+          type="email"
+          inputmode="email"
+          autocomplete="email"
+          placeholder="you@studio.com"
+          aria-describedby="trial-error trial-fine"
+          required
+        >
+        <p class="trial__error" id="trial-error" role="alert" hidden>Hmm, that email doesn&rsquo;t look right. Try name@studio.com.</p>
+        <button class="btn btn--accent trial__submit" type="submit">
+          Create my workspace
+          <svg class="icon" aria-hidden="true"><use href="#icon-arrow"></use></svg>
+        </button>
+        <p class="trial__fine" id="trial-fine">No card required. Cancel anytime.</p>
+      </form>
+
+      <div class="trial__success" id="trial-success" tabindex="-1" hidden>
+        <span class="trial__success-icon" aria-hidden="true">
+          <svg class="icon icon--check"><use href="#icon-check"></use></svg>
+        </span>
+        <p class="trial__success-title">You&rsquo;re all set!</p>
+        <p class="trial__success-text">Your <strong id="trial-success-plan">Pro</strong> workspace is ready to set up at <strong id="trial-success-email"></strong>. This is a demo, so no email was sent and no card was charged.</p>
+        <button class="btn btn--ink trial__done" type="button" data-trial-close>Back to plans</button>
+      </div>
+    </div>
+  </dialog>
 
   <script src="app.js" defer></script>
 </body>
